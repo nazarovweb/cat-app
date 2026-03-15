@@ -1,0 +1,917 @@
+🐱  CAT APP
+
+Technical Specification (TZ) — Frontend Only
+
+Version 1.0  •  React  •  Fake / Static Data
+
+
+
+1.  Project Overview
+
+
+
+Project Name
+
+Cat App
+
+
+
+Tech Stack
+
+React 18+ (functional components + hooks)
+
+
+
+Data Source
+
+Static / fake data (no real API calls required)
+
+
+
+Styling
+
+CSS Modules or plain CSS — developer's choice
+
+
+
+Routing
+
+Single-page application — no React Router required
+
+
+
+The Cat App is a single-page React application that lets users browse a feed of cat images, react to each cat with a Like or Dislike, and review their reaction history in dedicated lists. For this frontend-only implementation all data (cat images, IDs) is provided as static fake records — no network requests are needed.
+
+
+
+
+
+2.  Fake Data Specification
+
+
+
+The following static dataset must be used as the cat image pool. Each object in the array represents one cat card.
+
+
+
+2.1  Fake Cat Array  (src/data/fakeCats.js)
+
+
+
+export const FAKE_CATS = [
+
+  { id: 'cat-001', url: 'https://placekitten.com/400/300' },
+
+  { id: 'cat-002', url: 'https://placekitten.com/401/300' },
+
+  { id: 'cat-003', url: 'https://placekitten.com/402/300' },
+
+  { id: 'cat-004', url: 'https://placekitten.com/400/301' },
+
+  { id: 'cat-005', url: 'https://placekitten.com/403/300' },
+
+  { id: 'cat-006', url: 'https://placekitten.com/404/300' },
+
+  { id: 'cat-007', url: 'https://placekitten.com/400/302' },
+
+  { id: 'cat-008', url: 'https://placekitten.com/405/300' },
+
+];
+
+
+
+The app cycles through this array sequentially. When the last cat is reached, it wraps back to the first.
+
+
+
+
+
+3.  Application State
+
+
+
+All state lives in the root App component and is passed down via props (no Context or Redux required).
+
+
+
+3.1  useState Variables
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+currentIndex
+
+number  (0)
+
+Index of the currently displayed cat in FAKE_CATS array
+
+likedCats
+
+array  ([])
+
+Array of cat objects the user has Liked
+
+dislikedCats
+
+array  ([])
+
+Array of cat objects the user has Disliked
+
+
+
+3.2  Derived Values (computed, not stored)
+
+
+
+currentCat  =  FAKE_CATS[currentIndex]
+
+isLiked  =  likedCats.some(c => c.id === currentCat.id)
+
+isDisliked  =  dislikedCats.some(c => c.id === currentCat.id)
+
+
+
+
+
+4.  Page Layout & Component Tree
+
+
+
+The page is divided into 3 clearly separated visual sections, rendered top-to-bottom.
+
+
+
+4.1  Layout Sections
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Section 1
+
+Cat Viewer
+
+Header + current cat image + action buttons
+
+Section 2
+
+Liked Cats
+
+Horizontal scrollable thumbnail strip
+
+Section 3
+
+Disliked Cats
+
+Horizontal scrollable thumbnail strip
+
+
+
+4.2  Component Tree
+
+
+
+App
+
+├── CatViewer          (Section 1)
+
+│   ├── AppHeader
+
+│   ├── CatImage
+
+│   └── ActionButtons
+
+│       ├── LikeButton
+
+│       ├── DislikeButton
+
+│       └── NextButton
+
+├── CatList            (Section 2 — Liked Cats)
+
+│   └── CatThumbnail   (× n)
+
+└── CatList            (Section 3 — Disliked Cats)
+
+    └── CatThumbnail   (× n)
+
+
+
+
+
+5.  Section 1 — Cat Viewer
+
+
+
+This is the primary interaction area. It occupies the full viewport width and is visually dominant.
+
+
+
+5.1  AppHeader Sub-component
+
+
+
+AppHeader
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Tag
+
+<header>
+
+Semantic HTML header element
+
+Text
+
+"🐱 Cat App"
+
+Centered, large heading (h1)
+
+Font size
+
+2rem – 2.5rem
+
+Bold weight
+
+Background
+
+#1a1a2e  or similar dark
+
+Contrasts with white cat card
+
+Text color
+
+white
+
+High contrast
+
+Height
+
+60–80px
+
+Fixed height, full width
+
+
+
+5.2  CatImage Sub-component
+
+
+
+CatImage
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Prop: src
+
+currentCat.url
+
+URL from fake data array
+
+Prop: alt
+
+"A random cat"
+
+Static alt text
+
+Width
+
+320–400px
+
+Fixed or responsive max-width
+
+Height
+
+auto
+
+Maintains aspect ratio
+
+Border-radius
+
+12px
+
+Rounded card style
+
+Box-shadow
+
+0 4px 16px rgba(0,0,0,0.15)
+
+Subtle depth
+
+Display
+
+block  +  margin: 0 auto
+
+Horizontally centered
+
+Object-fit
+
+cover
+
+No distortion
+
+Loading state
+
+Show grey placeholder (#e0e0e0)
+
+While image loads
+
+
+
+5.3  ActionButtons Sub-component
+
+
+
+Container for the three buttons. Horizontally centered, flex-row layout, gap: 16px.
+
+
+
+LikeButton
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Label
+
+"👍 Like"
+
+Emoji + text
+
+Active state label
+
+"👍 Liked ✓"
+
+When current cat is already liked
+
+Background (default)
+
+#27ae60  (green)
+
+
+
+Background (active)
+
+#1a7a45  (dark green)
+
+Pressed/selected appearance
+
+Disabled
+
+true  when isDisliked
+
+Cannot like if already disliked
+
+onClick
+
+handleLike()
+
+See Section 7 — Logic
+
+Width
+
+120px
+
+Fixed width for alignment
+
+
+
+DislikeButton
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Label
+
+"👎 Dislike"
+
+Emoji + text
+
+Active state label
+
+"👎 Disliked ✓"
+
+When current cat is already disliked
+
+Background (default)
+
+#e74c3c  (red)
+
+
+
+Background (active)
+
+#a93226  (dark red)
+
+Pressed/selected appearance
+
+Disabled
+
+true  when isLiked
+
+Cannot dislike if already liked
+
+onClick
+
+handleDislike()
+
+See Section 7 — Logic
+
+Width
+
+120px
+
+Fixed width for alignment
+
+
+
+NextButton
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Label
+
+"⏭ Next Cat"
+
+Always visible, never disabled
+
+Background
+
+#3498db  (blue)
+
+
+
+Hover
+
+#2980b9  (darker blue)
+
+
+
+onClick
+
+handleNext()
+
+Advances currentIndex
+
+Width
+
+120px
+
+Fixed width for alignment
+
+
+
+
+
+6.  Sections 2 & 3 — Liked / Disliked Cat Lists
+
+
+
+Both sections share the same CatList component with different props. They are visually identical except for title and data source.
+
+
+
+6.1  CatList Component
+
+
+
+CatList Props
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+title
+
+string
+
+"Liked Cats" or "Disliked Cats"
+
+cats
+
+array
+
+likedCats or dislikedCats from App state
+
+accentColor
+
+string
+
+"#27ae60" (green) or "#e74c3c" (red)
+
+
+
+CatList Layout
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Container
+
+Full width section
+
+Padding: 16px 24px
+
+Title bar
+
+<h2> with left accent border
+
+Left border 4px solid accentColor
+
+Thumbnail strip
+
+flex-row  +  overflow-x: auto
+
+Horizontal scroll when many items
+
+Gap between thumbs
+
+12px
+
+
+
+Empty state
+
+Show italic text "No cats yet 🐱"
+
+Centered, grey color #999
+
+Background
+
+#fafafa
+
+Slight off-white to distinguish from viewer
+
+
+
+6.2  CatThumbnail Component
+
+
+
+CatThumbnail
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Prop: src
+
+cat.url
+
+Cat image URL
+
+Prop: alt
+
+"Liked/Disliked cat"
+
+
+
+Width
+
+80px
+
+Fixed square
+
+Height
+
+80px
+
+Fixed square
+
+Border-radius
+
+8px
+
+
+
+Object-fit
+
+cover
+
+
+
+Border
+
+2px solid accentColor
+
+Inherits section color
+
+Hover
+
+transform: scale(1.05)
+
+Subtle zoom on hover
+
+Cursor
+
+default
+
+Not clickable in base requirement
+
+
+
+
+
+7.  Business Logic
+
+
+
+All logic functions are defined in App.js and passed as props to child components.
+
+
+
+7.1  handleNext()
+
+
+
+Increment currentIndex by 1.
+
+If currentIndex reaches FAKE_CATS.length, reset to 0 (wrap around).
+
+Does NOT clear the like/dislike state for the next cat — reactions persist.
+
+
+
+7.2  handleLike()
+
+
+
+Check if currentCat.id already exists in likedCats.
+
+If YES (toggle off): remove it from likedCats array.
+
+If NO: add currentCat object to likedCats array.
+
+A cat cannot be in both likedCats and dislikedCats simultaneously.
+
+If the cat is in dislikedCats, the Like button is disabled — handleLike() should not fire.
+
+
+
+7.3  handleDislike()
+
+
+
+Mirror of handleLike() but operates on dislikedCats array.
+
+If YES (toggle off): remove from dislikedCats.
+
+If NO: add to dislikedCats.
+
+If the cat is in likedCats, the Dislike button is disabled.
+
+
+
+7.4  Toggle / Mutual-Exclusion Matrix
+
+
+
+Current State
+
+User Clicks Like
+
+User Clicks Dislike
+
+Not rated
+
+→ Add to likedCats
+
+→ Add to dislikedCats
+
+Already Liked
+
+→ Remove from likedCats
+
+Button DISABLED
+
+Already Disliked
+
+Button DISABLED
+
+→ Remove from dislikedCats
+
+
+
+
+
+8.  Optional Extra Challenges
+
+
+
+These features are not required but demonstrate advanced React skills. Implement only if the base requirements are fully met.
+
+
+
+Challenge 1 — Counters
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Location
+
+AppHeader or below buttons
+
+Visible at all times
+
+Liked counter
+
+Show: "Liked: {likedCats.length}"
+
+Updates reactively
+
+Disliked counter
+
+Show: "Disliked: {dislikedCats.length}"
+
+Updates reactively
+
+Style
+
+Pill badges  (#27ae60 / #e74c3c)
+
+Colored to match section
+
+
+
+Challenge 2 — Clear Buttons
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Clear Likes button
+
+"Clear Likes"
+
+Resets likedCats to []
+
+Clear Dislikes button
+
+"Clear Dislikes"
+
+Resets dislikedCats to []
+
+Placement
+
+Inside each CatList section title bar
+
+Next to section heading
+
+Disabled state
+
+disabled  when list is empty
+
+Grey out when nothing to clear
+
+Confirm dialog
+
+Optional: window.confirm() before clearing
+
+UX enhancement
+
+
+
+Challenge 3 — Hard Mutual Exclusion
+
+Parameter
+
+Value / Requirement
+
+Notes
+
+Rule
+
+Liked → Dislike button DISABLED
+
+User cannot switch; must un-like first
+
+Rule
+
+Disliked → Like button DISABLED
+
+User cannot switch; must un-dislike first
+
+Visual
+
+opacity: 0.4  +  cursor: not-allowed
+
+Clearly communicates disabled state
+
+Note
+
+This is stricter than toggle-off
+
+Base requirement allows un-like then dislike
+
+
+
+
+
+9.  Recommended File Structure
+
+
+
+src/
+
+├── App.js                  ← Root component + all state + handlers
+
+├── App.css
+
+├── data/
+
+│   └── fakeCats.js         ← FAKE_CATS static array
+
+├── components/
+
+│   ├── CatViewer/
+
+│   │   ├── CatViewer.jsx
+
+│   │   ├── AppHeader.jsx
+
+│   │   ├── CatImage.jsx
+
+│   │   ├── ActionButtons.jsx
+
+│   │   └── CatViewer.css
+
+│   └── CatList/
+
+│       ├── CatList.jsx
+
+│       ├── CatThumbnail.jsx
+
+│       └── CatList.css
+
+└── index.js
+
+
+
+
+
+10.  Acceptance Criteria
+
+
+
+The implementation is considered complete when ALL of the following are true:
+
+
+
+A cat image is displayed on page load.
+
+Clicking "Next Cat" shows a different cat image.
+
+Clicking "Like" adds the cat thumbnail to the Liked Cats section.
+
+Clicking "Dislike" adds the cat thumbnail to the Disliked Cats section.
+
+Clicking Like a second time on the same cat removes it from the Liked list (toggle off).
+
+A cat that is already Liked has its Dislike button disabled, and vice versa.
+
+The Liked and Disliked sections show an empty-state message when empty.
+
+The app cycles back to the first cat after reaching the last one.
+
+No real API calls are made — only static FAKE_CATS data is used.
+
+The app renders without console errors or warnings.
+
+
+
+
+
+Cat App  •  Frontend TZ  •  v1.0

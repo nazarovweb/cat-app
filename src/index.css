@@ -1,0 +1,60 @@
+:root {
+  --color-bg: #121212;
+  --color-surface-1: #1e1e2e;
+  --color-surface-2: #2a2a3c;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a0a0b0;
+  
+  --color-primary: #bb86fc;
+  --color-like: #27ae60;
+  --color-like-active: #1a7a45;
+  --color-dislike: #e74c3c;
+  --color-dislike-active: #a93226;
+  --color-next: #3498db;
+  --color-next-hover: #2980b9;
+
+  --color-header-bg: #1a1a2e;
+  
+  --font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --border-radius: 12px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 8px 24px rgba(0,0,0,0.5);
+  
+  --color-list-bg: #fafafa;
+  --color-list-title: #333333;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(30, 30, 46, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
