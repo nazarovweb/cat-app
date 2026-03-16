@@ -1,7 +1,15 @@
-import CatThumbnail from './CatThumbnail';
+import { CatThumbnail } from './CatThumbnail';
+import { Cat } from '../../types';
 import './CatList.css';
 
-export default function CatList({ title, cats, accentColor, onClear }) {
+interface CatListProps {
+  title: string;
+  cats: Cat[];
+  accentColor: string;
+  onClear: () => void;
+}
+
+export function CatList({ title, cats, accentColor, onClear }: CatListProps) {
   return (
     <section className="cat-list-section">
       <div className="cat-list-header">
@@ -21,7 +29,7 @@ export default function CatList({ title, cats, accentColor, onClear }) {
             <em>No cats yet 🐱</em>
           </div>
         ) : (
-          <div className="cat-list-scroll">
+          <div className="cat-list-grid">
             {cats.map((cat, idx) => (
               <CatThumbnail key={`${cat.id}-${idx}`} src={cat.url} accentColor={accentColor} />
             ))}

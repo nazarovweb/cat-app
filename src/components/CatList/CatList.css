@@ -1,40 +1,41 @@
 .cat-list-section {
   width: 100%;
   padding: 24px 32px;
-  background-color: var(--color-list-bg);
+  background-color: rgba(30,30,46,0.5); /* Glass over shader */
+  backdrop-filter: blur(12px);
   border-radius: var(--border-radius);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.8);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
   display: flex;
   flex-direction: column;
   gap: 20px;
-  flex: 1;
+  
+  /* Critical: Allow list to take up 50% of the right column height automatically */
+  flex: 1; 
+  min-height: 0; /* Important for flex children scrolling */
+  
   position: relative;
   overflow: hidden;
-}
-
-.cat-list-section::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 4px;
-  background: linear-gradient(90deg, rgba(0,0,0,0.02), rgba(0,0,0,0));
+  border: 1px solid rgba(255,255,255,0.05);
 }
 
 .cat-list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 2px solid rgba(0,0,0,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
   padding-bottom: 16px;
+  flex-shrink: 0; /* Keep header from shrinking during scroll */
 }
 
 .cat-list-header h2 {
-  font-size: 1.6rem;
-  color: var(--color-list-title);
+  font-size: 1.4rem;
+  color: #fff;
   padding-left: 14px;
-  border-left: 5px solid transparent; /* Set by inline style */
+  border-left: 5px solid transparent; 
   font-weight: 800;
   letter-spacing: -0.5px;
-  text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  margin: 0;
 }
 
 .btn-clear {
@@ -42,17 +43,17 @@
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.95rem;
-  background: rgba(0,0,0,0.03);
+  background: rgba(255,255,255,0.05);
   color: var(--color-text-secondary);
-  border: 1px solid rgba(0,0,0,0.08);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
 }
 
 .btn-clear:hover:not(:disabled) {
-  background: #fff;
-  color: #e74c3c;
-  border-color: rgba(231, 76, 60, 0.3);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border-color: rgba(255,255,255,0.2);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 }
 
 .btn-clear:active:not(:disabled) {
@@ -61,18 +62,21 @@
 }
 
 .cat-list-container {
-  min-height: 130px;
+  flex: 1; /* Take remaining vertical space */
+  min-height: 0; /* Required for internal scrolling */
   display: flex;
-  align-items: center;
+  flex-direction: column;
   width: 100%;
 }
 
 .cat-list-empty {
   width: 100%;
-  text-align: center;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #aaa;
   font-size: 1.15rem;
-  padding: 40px 0;
   animation: fadeIn 0.4s ease-out;
 }
 
@@ -81,61 +85,62 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.cat-list-scroll {
-  display: flex;
-  flex-direction: row;
-  overflow-x: auto;
-  gap: 18px;
-  padding: 12px 6px 20px 6px; /* extra bottom padding for hover scale */
+.cat-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 16px;
+  padding: 10px 4px;
   width: 100%;
+  
+  /* Vertical Scrolling instead of Horizontal */
+  overflow-y: auto;
+  overflow-x: hidden;
+  
   scrollbar-width: thin;
-  scrollbar-color: rgba(0,0,0,0.15) transparent;
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
   scroll-behavior: smooth;
 }
 
-.cat-list-scroll::-webkit-scrollbar {
-  height: 8px;
+.cat-list-grid::-webkit-scrollbar {
+  width: 8px;
 }
 
-.cat-list-scroll::-webkit-scrollbar-track {
+.cat-list-grid::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.cat-list-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(0,0,0,0.15);
+.cat-list-grid::-webkit-scrollbar-thumb {
+  background-color: rgba(255,255,255,0.2);
   border-radius: 4px;
 }
-.cat-list-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(0,0,0,0.25);
+
+.cat-list-grid::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255,255,255,0.3);
 }
 
 .cat-thumbnail {
-  width: 86px;
-  height: 86px;
-  min-width: 86px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 10px;
   object-fit: cover;
   border-width: 3px;
   border-style: solid;
   cursor: default;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); /* bouncy transition */
-  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-  background: #fff;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+  box-shadow: 0 4px 10px rgba(0,0,0,1);
+  background: #2a2a3c;
 }
 
 .cat-thumbnail:hover {
   transform: scale(1.12) translateY(-6px) rotate(2deg);
-  box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+  box-shadow: 0 12px 24px rgba(0,0,0,1);
   z-index: 2;
   position: relative;
-  border-color: currentColor; /* emphasize border slightly */
+  border-color: currentColor; 
 }
 
 @media (max-width: 600px) {
   .cat-list-section {
     padding: 20px 24px;
-  }
-  .cat-list-header h2 {
-    font-size: 1.4rem;
   }
 }

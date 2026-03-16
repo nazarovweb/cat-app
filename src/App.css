@@ -1,16 +1,181 @@
-.app-layout {
+.app-100vh-layout {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  width: 100%;
+  align-items: center;
+  justify-content: center;
 }
 
-.lists-container {
+.app-content-container {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  padding: 32px 0;
-  flex-grow: 1;
-  background-color: var(--color-bg);
-  box-shadow: inset 0 4px 20px rgba(0,0,0,0.5); /* separation feeling */
+  width: 100%;
+  height: 100%;
+  max-width: 1400px;
+  z-index: 10;
+  position: absolute;
+  left: 0;
 }
+
+.app-header {
+  height: 80px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  flex-shrink: 0;
+}
+
+.app-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(to right, #ffffff, #bb86fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  margin: 0;
+}
+
+.main-split-container {
+  display: flex;
+  flex-direction: row;
+  flex: 1; /* Takes up remaining height after header */
+  min-height: 0;
+  width: 100%;
+  padding: 0 20px 20px 20px;
+  gap: 20px;
+}
+
+/* Left side (Approx ~65%) */
+.left-column {
+  flex: 65;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Right side (Approx ~35%) */
+.right-column {
+  flex: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+}
+
+/* Help Tooltip */
+.help-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.help-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.help-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.help-tooltip {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  width: 280px;
+  background: rgba(30, 11, 46, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(187, 134, 252, 0.4);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  color: white;
+  z-index: 100;
+  animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.help-tooltip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.help-tooltip-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #bb86fc;
+}
+
+.close-help-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.close-help-btn:hover {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+.help-tooltip-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.help-tooltip-list li {
+  color: rgba(255,255,255,0.9);
+}
+.help-tooltip-list strong {
+  color: white;
+}
+
+/* Mobile adjustments */
+@media (max-width: 900px) {
+  .main-split-container {
+    flex-direction: column;
+    overflow-y: auto; /* Allow scrolling on small screens */
+  }
+  .left-column, .right-column {
+    flex: none;
+    height: auto;
+  }
+}
+
